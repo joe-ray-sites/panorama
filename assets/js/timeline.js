@@ -2,6 +2,8 @@
    World units are the workbook's own points, so every mark sits where it is printed. */
 import * as T from '../vendor/three.module.min.js';
 import D from './tldata.js';
+import { D as DATES, SKIP, EXTRA, TICK, SUM, text as dateText } from './tldates.js';
+import { board } from './flap.js';
 
 const PAL = {
   light: { bg: '#F3EDE5', sky2: '#EADFCF', r: ['#E6DCCB', '#DDDCC9', '#CDD2BE', '#BCC5AF'], sun: '#D9C49A', line: '#A79C88', lit: '#A9853B', mark: '#3B4736', panel: '#FAF7F2', ink: '#25271F', sub: '#6B5114', ttl: '#25271F', shade: '#5B4E37', sa: .16 },
@@ -46,11 +48,11 @@ export function create({ root, store, go, icon, esc, still, sessions }) {
   const moveAt = x => { let i = 0; while (i < 11 && x >= M[i + 1].x - 23) i++; return i; };
   const label = q => `${q.t} (${q.b})`;
   let gl = null, live = false, raf = 0, W = 1, H = 1, sel = -1, quiz = false, shown = new Set(), dirty = true, listOn = false;
-  const view = { x: M[0].x + 80, y: 6, s: 2 }, vel = { x: 0, y: 0 }; let fly = null, tilt = 0, tiltY = 0, last = 0, walk = false;
+  const view = { x: M[0].x + 80, y: 6, s: 2 }, vel = { x: 0, y: 0 }; let fly = null, tilt = 0, tiltY = 0, last = 0;
 
   /* ---------- list: the same line as plain text, for screen readers and for devices without WebGL ---------- */
   function buildList() {
-    list.innerHTML = `<div class="top"><b>Panorama Timeline</b>${gl ? `<button type="button" class="btn soft" data-back>Back to the line</button>` : ''}</div>` + M.map((q, i) => `<section><h3 id="tll${q.n}">${q.n}. ${esc(label(q))}</h3><ul>${N.map((k, j) => k.m === q.n ? `<li><button type="button" data-node="${j}"><b>${esc(k.n)}</b>${k.s ? `<small>${esc(k.s)}</small>` : ''}</button></li>` : '').join('')}</ul></section>`).join('');
+    list.innerHTML = `<div class="top"><b>Panorama Timeline</b>${gl ? `<button type="button" class="btn soft" data-back>Back to the line</button>` : ''}</div>` + M.map((q, i) => `<section><h3 id="tll${q.n}">${q.n}. ${esc(label(q))}</h3><p class="sm">${esc(SUM[i])}</p><ul>${N.map((k, j) => k.m === q.n ? `<li><button type="button" data-node="${j}"><b>${esc(k.n)}</b>${k.s ? `<small>${esc(k.s)}</small>` : ''}${/\bBC\b/.test(k.n) ? '' : `<small class="yr">${esc(dateText(DATES[j]))}</small>`}</button></li>` : '').join('')}</ul></section>`).join('') + `<p class="note">Dates marked “About” or “Before” are estimates. They and the one-line summaries were written for this app; the rest of the timeline is from the workbook.</p>`;
   }
   function openList(on) {
     listOn = on; list.hidden = !on; $('#tlList').setAttribute('aria-pressed', on); if (!on) { cv.focus({ preventScroll: true }); wake(); return; }
@@ -146,11 +148,11 @@ export function create({ root, store, go, icon, esc, still, sessions }) {
   /* ---------- camera ---------- */
   const sMin = () => (W - (W < 600 ? 34 : 90)) / (X1 - X0), sMax = 7, home = () => clamp(H / 330, 1.62, 2.75);
   const yMax = () => Math.max(0, 74 - H * .22 / view.s), yMin = () => Math.min(0, -112 + H * .3 / view.s);
-  function hold() { view.s = clamp(view.s, sMin(), sMax); const half = W / 2 / view.s, a = X0 - 24, b = X1 + 24; view.x = half * 2 > b - a ? (a + b) / 2 : clamp(view.x, a + half * .72 > (a + b) / 2 ? (a + b) / 2 : a + Math.min(half * .72, 150), b - Math.min(half * .72, 150)); if (view.s < .5) view.y = mix(0, view.y, clamp((view.s - .3) / .2, 0, 1)); view.y = clamp(view.y, yMin(), yMax()); }
+  function hold() { view.s = clamp(view.s, sMin(), sMax); const half = W / 2 / view.s, a = X0 - 24, b = X1 + 24; view.x = half * 2 > b - a ? (a + b) / 2 : clamp(view.x, a + Math.min(half, 50), b - Math.min(half, 36)); if (view.s < .5) view.y = mix(0, view.y, clamp((view.s - .3) / .2, 0, 1)); view.y = clamp(view.y, yMin(), yMax()); }
   const toWorld = (px, py) => [view.x + (px - W / 2) / view.s, view.y - (py - H / 2) / view.s];
   function zoomAt(f, px, py) { stop(); const a = toWorld(px, py); view.s = clamp(view.s * f, sMin(), sMax); const b = toWorld(px, py); view.x += a[0] - b[0]; view.y += a[1] - b[1]; hold(); wake(); }
-  function flyTo(x, y, s, ms = 900) { walk = false; vel.x = vel.y = 0; s = clamp(s, sMin(), sMax); if (reduce()) { Object.assign(view, { x, y, s }); hold(); fly = null; wake(); return; } const d = Math.abs(x - view.x) * Math.min(s, view.s) / W; fly = { x0: view.x, y0: view.y, s0: view.s, x, y, s, t0: 0, ms: ms * clamp(.7 + d * .16, .7, 1.9), dip: clamp(1 - d * .11, .34, 1) }; wake(); }
-  function stop() { fly = null; vel.x = vel.y = 0; walk = false; }
+  function flyTo(x, y, s, ms = 900) { vel.x = vel.y = 0; s = clamp(s, sMin(), sMax); if (reduce()) { Object.assign(view, { x, y, s }); hold(); fly = null; wake(); return; } const d = Math.abs(x - view.x) * Math.min(s, view.s) / W; fly = { x0: view.x, y0: view.y, s0: view.s, x, y, s, t0: 0, ms: ms * clamp(.7 + d * .16, .7, 1.9), dip: clamp(1 - d * .11, .34, 1) }; wake(); }
+  function stop() { fly = null; vel.x = vel.y = 0; }
 
   function frame(now) {
     raf = 0; if (!live || !gl || listOn) return; const raw = last ? (now - last) / 1000 : .016, dt = Math.min(.05, raw); last = now; let more = false;
@@ -163,9 +165,8 @@ export function create({ root, store, go, icon, esc, still, sessions }) {
     const oy = (W < 744 ? 4 : 0) / s; cam.aspect = W / H; cam.near = dist * .2; cam.far = dist * 3; cam.updateProjectionMatrix(); const ax = -tilt, ay = .0; cam.position.set(view.x + Math.sin(ax) * dist, view.y + oy + Math.sin(ay) * dist, Math.cos(ax) * dist); cam.lookAt(view.x, view.y + oy, 0);
     const tp = now / 1000, near = Math.abs(view.x - N[gl.cyc].x) < W / 2 / s + 30 && s > .5; if (near && !reduce()) { ringG.rotation.z = -tp * .55; more = true; }
     if (sel >= 0) { const k = N[sel], z = Math.max(k.k === 'cycle' ? 64 : k.k === 'cross' ? 84 : k.k === 'frame' || k.k === 'box' ? 0 : 30, 0); halo.visible = z > 0 && k.k !== 'text'; halo.position.set(k.x, k.y, 1); halo.scale.setScalar(z); halo.material.uniforms.a.value = 1; if (!reduce()) { halo.material.uniforms.t.value = (tp * .6) % 1; more = true; } else halo.material.uniforms.t.value = 1; } else halo.visible = false;
-    if (walk) { view.x += dt * 46; if (view.x >= X1 - 20) walk = false; hold(); more = true; }
     B.pan.value = view.x / 300; B.z.value = Math.pow(s / 2, .12); B.prog.value = clamp((view.x - X0) / (X1 - X0), 0, 1);
-    r.clear(); r.render(bs, bc); r.clearDepth(); r.render(scene, cam); chrome(); dirty = false;
+    r.clear(); r.render(bs, bc); r.clearDepth(); r.render(scene, cam); chrome(); dates(now); dirty = false;
     if (more) raf = requestAnimationFrame(frame); else last = 0;
   }
   let litAt = 0;
@@ -179,8 +180,31 @@ export function create({ root, store, go, icon, esc, still, sessions }) {
     const i = moveAt(view.x), all = view.s < sMin() * 1.25, key = all ? 100 : i, half = W / 2 / view.s, pc = v => clamp((v - X0) / (X1 - X0) * 100, 0, 100);
     win.style.left = pc(view.x - half) + '%'; win.style.width = pc(view.x + half) - pc(view.x - half) + '%'; fil.style.width = pc(view.x) + '%';
     if (key !== cm) { cm = key; tw.textContent = all ? 'Twelve movements' : `Movement ${M[i].n} of 12`; tb.textContent = all ? 'The whole story' : M[i].t; mb.forEach((b, j) => !all && j === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); $('#tlPrev').disabled = !all && i === 0; $('#tlNext').disabled = !all && i === 11; }
-    if (performance.now() - sv > 900) { sv = performance.now(); store.set('tl', `${view.x.toFixed(0)},${view.s.toFixed(2)}`); }
+    summary(all ? -1 : i); if (performance.now() - sv > 900) { sv = performance.now(); store.set('tl', `${view.x.toFixed(0)},${view.s.toFixed(2)}`); }
   }
+  /* ---------- the date board and the line about each movement ---------- */
+  const when = $('#tlWhen'), wq = $('#tlWq'), wn = $('#tlWn'), sum = $('#tlSum'), flap = board($('#tlFlap'), reduce);
+  const nameOf = i => { const k = N[i]; if (k.n.startsWith('Haggai')) return 'Haggai, Zechariah, Malachi'; if (k.n.startsWith('OR')) return 'Other views'; if (k.n === '1000') return 'Millennium'; return /^[\d, ]+(BC|$)/.test(k.n) && k.s ? k.s.replace(/[“”]/g, '') : k.n.replace(/[()“”]/g, ''); };
+  const stops = N.map((k, i) => SKIP.has(i) ? null : { x: k.x, d: DATES[i], i, n: nameOf(i), t: TICK[i] || DATES[i][1] }).filter(Boolean).concat(EXTRA.map(([x, d, n]) => ({ x, d, i: -1, n, t: d[1] }))).sort((a, b) => a.x - b.x);
+  let wx = NaN, wt = 0, rest = 0, wk = '';
+  const settle = () => { rest = 0; if (!live) return; const s = sel >= 0 ? { d: DATES[sel], n: nameOf(sel), i: sel } : near1(view.x); tag(s); flap.date(s.d); when.setAttribute('aria-label', `${dateText(s.d)}. ${wn.textContent}`); };
+  const near1 = x => stops.reduce((a, b) => Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a);
+  function tag(s) { const hid = quiz && s.i >= 0 && !shown.has(s.i) && N[s.i].k !== 'text', k = s.d[0] + '|' + (hid ? '' : s.n); if (k === wk) return; wk = k; wq.textContent = s.d[0]; wn.textContent = hid ? '' : s.n; }
+  function dates() {
+    const all = view.s < sMin() * 1.25; root.classList.toggle('all', all); if (all) { wx = NaN; return; } room();
+    if (Math.abs(view.x - wx) < .04 && wt === sel) return;
+    const first = isNaN(wx); wx = view.x; wt = sel; clearTimeout(rest); rest = setTimeout(settle, first ? 0 : 170); if (first || reduce()) return;
+    const x = view.x, j = stops.findIndex(q => q.x > x), a = stops[j < 0 ? stops.length - 1 : Math.max(0, j - 1)], b = stops[j < 0 ? stops.length - 1 : j], n = near1(x); tag(n);
+    if (n.d[3]) flap.date(n.d); else if (a.d[3] || b.d[3] || a === b) flap.year(n.t); else flap.year(mix(a.t, b.t, (x - a.x) / (b.x - a.x)));
+  }
+  /* the caption and the summary step aside when zoomed-in labels need their place */
+  const ext = D.labels.map(q => { const w = q.t.length * (q.s || 9) * .52, x0 = q.a === 'c' ? q.x - w / 2 : q.a === 'r' ? q.x - w : q.x; return [x0, x0 + w, q.y]; });
+  function room() {
+    const h = W / 2 / view.s, a = view.x - h, b = view.x + h; let lo = 0, hi = 0; for (const e of ext) if (e[1] > a && e[0] < b) { if (e[2] < lo) lo = e[2]; if (e[2] > hi) hi = e[2]; }
+    const y = v => H / 2 - (v - view.y) * view.s; root.classList.toggle('low', y(lo - 9) > sum.offsetTop - 4); root.classList.toggle('high', y(hi + 9) < when.offsetTop + when.offsetHeight + 2);
+  }
+  let sk = -2, st = 0;
+  function summary(i) { if (i === sk) return; sk = i; sum.classList.remove('on'); clearTimeout(st); if (i >= 0) st = setTimeout(() => { sum.textContent = SUM[i]; room(); sum.classList.add('on'); }, reduce() ? 0 : 320); }
   const startOf = i => { const s = home(), half = W / 2 / s; return M[i].x + Math.min(half - (W < 744 ? 34 : 70), (M[i].x1 - M[i].x) / 2 + 14); };
   function toMove(i, ms) { closeCard(); i = clamp(i, 0, 11); flyTo(startOf(i), 6, home(), ms); }
   const cur = () => view.s < sMin() * 1.25 ? -1 : moveAt((fly ? fly.x : view.x));
@@ -198,7 +222,7 @@ export function create({ root, store, go, icon, esc, still, sessions }) {
     if (best >= 0) return best; N.forEach((k, i) => { const r = k.k === 'cycle' ? 22 : k.k === 'frame' ? 50 : k.k === 'cross' ? 20 : 0, d = Math.max(0, Math.hypot(k.x - wx, (k.y - wy) * .8) - r) * view.s; if (d < bd) { bd = d; best = i; } }); return bd < 34 ? best : -1;
   }
   function select(i, fromKey) {
-    sel = i; hint.classList.add('off'); if (quiz) { shown.add(i); gl.vis(); } const k = N[i], q = M[k.m - 1];
+    sel = i; hint.classList.add('off'); if (quiz) { shown.add(i); gl.vis(); wk = ''; } const k = N[i], q = M[k.m - 1];
     card.innerHTML = `<p class="k">Movement ${q.n}, ${esc(q.t)}</p><h2>${esc(k.n)}</h2>${k.s ? `<p class="sub">${esc(k.s)}</p>` : ''}<button type="button" class="icon x" data-x aria-label="Close">${icon('close')}</button><div class="row"><button type="button" class="icon" data-step="-1" aria-label="Previous mark"${i ? '' : ' disabled'}>${icon('prev')}</button><button type="button" class="btn" data-go2>Open in Study</button><button type="button" class="icon" data-step="1" aria-label="Next mark"${i < N.length - 1 ? '' : ' disabled'}>${icon('next')}</button></div>`;
     card.hidden = false; card.setAttribute('aria-live', 'polite'); root.classList.add('card-on'); const s = clamp(view.s, home() * .9, 4), ch = card.offsetHeight + 70; flyTo(k.x, W < 744 ? k.y - (ch / 2 - 34) / s : clamp(k.y, -40, 30) * .4, s, 620); if (!fromKey) return;
   }
@@ -235,10 +259,10 @@ export function create({ root, store, go, icon, esc, still, sessions }) {
   });
   const zoomBtn = f => flyTo(view.x, view.y, (fly ? fly.s : view.s) * f, 320), fit = () => { closeCard(); say('Tap a movement to travel there.', 3600); flyTo((X0 + X1) / 2, 0, sMin(), 1100); };
   $('#tlIn').onclick = () => zoomBtn(1.6); $('#tlOut').onclick = () => zoomBtn(1 / 1.6); $('#tlFit').onclick = () => { if (view.s < sMin() * 1.25) toMove(moveAt(litAt || view.x)); else { litAt = view.x; fit(); } }; $('#tlList').onclick = () => openList(!listOn);
-  $('#tlQuiz').onclick = () => { quiz = !quiz; shown.clear(); closeCard(); $('#tlQuiz').setAttribute('aria-pressed', quiz); gl.vis(); say(quiz ? 'Practice: the names are hidden. Say each one, then tap its mark to check.' : 'All names are showing again.', quiz ? 6000 : 2200); wake(); };
+  $('#tlQuiz').onclick = () => { quiz = !quiz; shown.clear(); closeCard(); $('#tlQuiz').setAttribute('aria-pressed', quiz); gl.vis(); wk = ''; wx = NaN; say(quiz ? 'Practice: the names are hidden. Say each one, then tap its mark to check.' : 'All names are showing again.', quiz ? 6000 : 2200); wake(); };
   let ht = 0; function say(t, ms) { hint.textContent = t; hint.classList.remove('off'); clearTimeout(ht); ht = setTimeout(() => hint.classList.add('off'), ms); }
 
-  function size() { const b = root.getBoundingClientRect(); if (!b.width || !gl) return; W = b.width; H = b.height; gl.r.setSize(W, H, false); gl.B.res.value.set(W * gl.dpr, H * gl.dpr); hold(); wake(); }
+  function size() { const b = root.getBoundingClientRect(); if (!b.width || !gl) return; W = b.width; H = b.height; root.classList.toggle('short', H < 540); root.classList.toggle('tiny', H < 400); gl.r.setSize(W, H, false); gl.B.res.value.set(W * gl.dpr, H * gl.dpr); hold(); wake(); }
   new ResizeObserver(() => { if (live) size(); }).observe(root);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = 0; wake(); } });
 

@@ -25,7 +25,7 @@ if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)d.clas
 if(s('panorama_rail')==='0')d.classList.add('rail-off');
 var day=new Date().toDateString(),q=/[?&]splash/.test(location.search);if(q||s('panorama_splash')!==day)d.classList.add('splashing');})();
 </script>
-<link rel="stylesheet" href="assets/app.css?v=cbb281fd48">
+<link rel="stylesheet" href="assets/app.css?v=e201d91116">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -82,7 +82,7 @@ var day=new Date().toDateString(),q=/[?&]splash/.test(location.search);if(q||s('
     </ol>
     <button class="btn wide" type="button" data-install>Download the app</button>
     <div class="legal">
-      <p>This app is not affiliated with Fellowship Bible Church of Northwest Arkansas. It presents the church’s Panorama of the Bible curriculum with its content unchanged.</p>
+      <p>This app is not affiliated with Fellowship Bible Church of Northwest Arkansas. It presents the church’s Panorama of the Bible curriculum with its content unchanged. The timeline’s estimated dates and one-line summaries were written for this app.</p>
       <p>&copy; 2026 Fellowship Bible Church of Northwest Arkansas | The Training Center. Curriculum may be copied and used for personal and ministry purposes, as long as content remains unchanged. <a href="https://fellowshipnwa.org/panorama" target="_blank" rel="noopener">fellowshipnwa.org/panorama</a></p>
       <p>Scripture quotations are marked in the workbook with the translation they come from (ESV, NIV, NASB, NLT) and belong to their publishers.</p>
     </div>
@@ -91,13 +91,15 @@ var day=new Date().toDateString(),q=/[?&]splash/.test(location.search);if(q||s('
 
 <section class="view" id="v-timeline" data-view="timeline" hidden>
   <div id="tl" class="tl"><canvas id="tlCanvas" tabindex="0" role="application" aria-label="Panorama Timeline. Drag to move along the line, pinch or scroll to zoom, arrow keys to step between events."></canvas>
-    <div class="tl-head"><button type="button" class="icon" id="tlPrev" aria-label="Previous movement"><svg><use href="#i-prev"/></svg></button><button type="button" id="tlTitle"><small></small><b></b></button><button type="button" class="icon" id="tlNext" aria-label="Next movement"><svg><use href="#i-next"/></svg></button></div>
+    <div class="tl-top"><div class="tl-head"><button type="button" class="icon" id="tlPrev" aria-label="Previous movement"><svg><use href="#i-prev"/></svg></button><button type="button" id="tlTitle"><small></small><b></b></button><button type="button" class="icon" id="tlNext" aria-label="Next movement"><svg><use href="#i-next"/></svg></button></div>
+      <div class="tl-when" id="tlWhen" role="img"><span class="wq" id="tlWq"></span><span class="flap" id="tlFlap"></span><span class="wn" id="tlWn"></span></div></div>
     <div class="tl-tools" role="group" aria-label="Timeline controls">
       <button type="button" id="tlIn" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button><button type="button" id="tlOut" aria-label="Zoom out"><svg><use href="#i-minus"/></svg></button><button type="button" id="tlFit" aria-label="See the whole timeline"><svg><use href="#i-fit"/></svg></button>
       <button type="button" id="tlQuiz" aria-pressed="false" aria-label="Practice from memory: hide the names"><svg><use href="#i-hide"/></svg></button><button type="button" id="tlList" aria-label="Show the timeline as a list"><svg><use href="#i-list"/></svg></button>
     </div>
     <div class="tl-map" id="tlMap"></div>
     <div class="tl-hint" id="tlHint">Drag to travel. Pinch or scroll to zoom. Tap a mark to open it.</div>
+    <p class="tl-sum" id="tlSum"></p>
     <div class="tl-card" id="tlCard" hidden></div>
     <div class="tl-list" id="tlListView" hidden></div>
   </div>
@@ -138,7 +140,7 @@ var day=new Date().toDateString(),q=/[?&]splash/.test(location.search);if(q||s('
 <aside id="install" class="sheet" hidden aria-label="Download the app"><div class="sheet-h"><b>Download the app</b><button type="button" class="icon" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></div><div id="installBody"></div></aside>
 
 <div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Workbook page"><div class="vw-bar"><span id="vwT"></span><button type="button" class="icon" id="vwX" aria-label="Close"><svg><use href="#i-close"/></svg></button></div><div class="vw-stage" id="vwS"><img id="vwI" alt=""></div><button type="button" class="icon vw-p" id="vwP" aria-label="Previous page"><svg><use href="#i-prev"/></svg></button><button type="button" class="icon vw-n" id="vwN" aria-label="Next page"><svg><use href="#i-next"/></svg></button></div>
-<script src="assets/data.js?v=cbb281fd48"></script>
-<script>window.V="cbb281fd48"</script>
-<script src="assets/js/app.js?v=cbb281fd48"></script>
+<script src="assets/data.js?v=e201d91116"></script>
+<script>window.V="e201d91116"</script>
+<script src="assets/js/app.js?v=e201d91116"></script>
 </body></html>
