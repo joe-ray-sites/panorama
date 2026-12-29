@@ -266,7 +266,7 @@ addEventListener('keydown', e => {
 async function splash(replay) {
   const el = $('#splash'), cv = $('#splashCanvas'), tt = $('.sp-title'); let fx = null, raf = 0, over = false, t0 = 0;
   store.set('splash', new Date().toDateString()); doc.classList.remove('splash-out'); doc.classList.add('splashing'); tt.style.opacity = 0; cv.classList.remove('on');
-  const place = c => { doc.style.setProperty('--spf', Math.min(c.r * .19, 52) + 'px'); tt.style.top = (c.y - c.r * (c.r < 160 ? .74 : .56)) + 'px'; };
+  const place = c => { doc.style.setProperty('--spf', Math.min(c.r * .19, 52) + 'px'); tt.style.top = (c.y - c.r * (c.r < 160 ? .58 : .52)) + 'px'; };
   const end = () => { if (over) return; over = true; clearTimeout(fail); doc.classList.add('splash-out'); setTimeout(() => { cancelAnimationFrame(raf); if (fx) { fx.dispose(); const n = cv.cloneNode(); cv.replaceWith(n); n.classList.remove('on'); } doc.classList.remove('splashing', 'splash-out'); }, 720); };
   const fail = setTimeout(end, 18000); el.onclick = end;
   const title = k => { tt.style.opacity = k; tt.style.transform = `translateY(${(1 - k) * 10}px)`; };

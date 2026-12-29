@@ -35,9 +35,9 @@ body[data-tab=study] .sizer,body[data-tab=community] .sizer{display:flex}
 .hero-img{position:absolute;inset:0;background:url(mountain-tall.webp) 42% 48%/cover}html[data-theme=dark] .hero-img{background-image:url(mountain-tall-dark.webp)}
 .hero-ring,.hero-line{--r:min(43cqw,43cqh,300px)}.hero-ring{position:absolute;left:50%;top:50%;width:calc(var(--r)*2);height:calc(var(--r)*2);margin:calc(var(--r)*-1) 0 0 calc(var(--r)*-1);border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 200vmax rgba(233,222,209,.58);display:block}html[data-theme=dark] .hero-ring{box-shadow:0 0 0 2px #EEE7DC,0 0 0 200vmax rgba(21,26,19,.6)}
 .hero-line{--s:max(.0505cqw,min(clamp(1.15px,.1176cqw,1.9px),max(.8px,.21cqh)));position:absolute;left:0;right:14px;top:calc(50% + var(--r)*.36 - var(--s)*44);height:calc(var(--s)*110);background:url(line.webp) right top/auto 100% no-repeat;pointer-events:none}html[data-theme=dark] .hero-line{background-image:url(line-dark.webp)}
-.hero-txt{position:absolute;left:0;right:0;top:20%;text-align:center;color:#1F211A;font-size:min(calc(var(--r)*.185),50px)}html[data-theme=dark] .hero-txt{color:#F3ECE1;text-shadow:0 1px 10px rgba(0,0,0,.35)}
+.hero-txt{position:absolute;left:0;right:0;top:24%;text-align:center;color:#1F211A;font-size:min(calc(var(--r)*.185),50px)}html[data-theme=dark] .hero-txt{color:#F3ECE1;text-shadow:0 1px 10px rgba(0,0,0,.35)}
 .eyebrow{font-weight:600;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;margin:0 0 16px}.eyebrow span{opacity:.5;margin:0 .2em}
-.hero .eyebrow{margin:0 -.26em 1.3em 0}.hero h1{font-weight:600;font-size:1em;letter-spacing:.2em;margin:0 -.2em 0 0;text-transform:uppercase;line-height:1}
+.hero h1{font-weight:600;font-size:1em;letter-spacing:.2em;margin:0 -.2em 0 0;text-transform:uppercase;line-height:1}
 .hero-sub{margin:.34em -.34em 0 0;font-stretch:125%;font-weight:500;font-size:max(12px,.42em);letter-spacing:.34em;text-transform:uppercase}
 .rule{display:flex;align-items:center;gap:14px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:34px 0 6px}.rule::after{content:"";flex:1;height:1px;background:var(--line)}
 .ways{list-style:none;margin:0 0 26px;padding:0}.ways li{border-bottom:1px solid var(--line)}.ways button{display:grid;grid-template-columns:28px 1fr auto;gap:16px;width:100%;text-align:left;padding:20px 0;align-items:center}
@@ -157,7 +157,7 @@ body[data-tab=timeline]{overflow:hidden;padding:0}.tl{position:fixed;left:0;righ
 
 /* splash */
 #splash{display:none;position:fixed;inset:0;z-index:80;background:#E9E0D6;transition:opacity .7s}.splashing #splash{display:block}.splash-out #splash{opacity:0;pointer-events:none}#splashCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s}#splashCanvas.on{opacity:1}
-.sp-title{position:absolute;left:0;right:0;top:0;text-align:center;color:#1F211A;opacity:0;transform:translateY(10px);will-change:opacity,transform}.sp-title span,.sp-title em,.sp-title strong{display:block}.sp-eyebrow{font-stretch:125%;font-weight:600;font-size:10.5px;letter-spacing:.26em;margin-right:-.26em;text-transform:uppercase}.sp-title strong{font-stretch:125%;font-weight:600;font-size:var(--spf,28px);letter-spacing:.2em;margin:14px -.2em 0 0;line-height:1;text-transform:uppercase}.sp-title em{font-style:normal;font-stretch:125%;font-weight:500;font-size:calc(var(--spf,28px)*.42);letter-spacing:.34em;margin:12px -.34em 0 0;text-transform:uppercase}
+.sp-title{position:absolute;left:0;right:0;top:0;text-align:center;color:#1F211A;opacity:0;transform:translateY(10px);will-change:opacity,transform}.sp-title em,.sp-title strong{display:block}.sp-title strong{font-stretch:125%;font-weight:600;font-size:var(--spf,28px);letter-spacing:.2em;margin:0 -.2em 0 0;line-height:1;text-transform:uppercase}.sp-title em{font-style:normal;font-stretch:125%;font-weight:500;font-size:calc(var(--spf,28px)*.42);letter-spacing:.34em;margin:12px -.34em 0 0;text-transform:uppercase}
 html[data-theme=dark] #splash{background:#1B2017}html[data-theme=dark] .sp-title{color:#F3ECE1}
 .splashing body{overflow:hidden}
 
@@ -179,4 +179,4 @@ html[data-theme=dark] #splash{background:#1B2017}html[data-theme=dark] .sp-title
 @media (max-height:480px){.wd-h{padding-top:4px;padding-bottom:2px}.wd-h small{display:none}}
 /* keep the peak clear of the title: very wide windows crop the picture lower, short ones lift the title */
 @container (min-aspect-ratio:2/1){.hero-img{background-position:45% 32%}}
-@media (max-height:500px) and (min-width:744px){.hero-txt{top:12%}}
+@media (max-height:500px) and (min-width:744px){.hero-txt{top:19%}}
