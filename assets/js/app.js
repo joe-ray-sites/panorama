@@ -42,7 +42,7 @@ function studyShell(n) {
   return opener(n, `Session ${n}`, esc(s.t), '') + `<div class="media">` + videoRow(s.cv, 'Watch the class', `Robert Cupp, ${mins(s.cs)}`) +
     `<button type="button" class="mrow ic" data-play="${n}">${icon('listen')}<span><span class="m-t">Listen to the class</span><span class="m-s">Audio, ${mins(s.al)}, with a transcript</span></span></button>` +
     `<button type="button" class="mrow ic" data-go="timeline/${n}">${icon('time')}<span><span class="m-t">See it on the timeline</span><span class="m-s">Movement ${n} of 12</span></span></button>` +
-    `<button type="button" class="mrow ic" data-go="devotion/${n}">${icon('dev')}<span><span class="m-t">Small group video</span><span class="m-s">${mins(s.gs)}, with readings for the week</span></span></button>` +
+    `<button type="button" class="mrow ic" data-go="community/${n}">${icon('dev')}<span><span class="m-t">Small group video</span><span class="m-s">${mins(s.gs)}, with readings for the week</span></span></button>` +
     `<button type="button" class="mrow ic" data-page="${s.a}">${icon('page')}<span><span class="m-t">Workbook pages</span><span class="m-s">Pages ${s.a} to ${s.b}, as printed</span></span></button>` +
     `<a class="mrow ic" href="${pdfUrl(s.pdf)}" target="_blank" rel="noopener">${icon('pdf')}<span><span class="m-t">Movement ${n} curriculum</span><span class="m-s">PDF from Fellowship</span></span></a></div>` +
     `<details class="toc"><summary>On this page${icon('next')}</summary><ol>${s.toc.map(t => `<li><a href="#study/${n}/${t[0]}"><span>${esc(t[1])}</span>${esc(t[2])}</a></li>`).join('')}</ol></details>`;
@@ -71,10 +71,10 @@ function drawResume() {
   const t = S(p.n).toc.find(x => x[0] === p.id); el.innerHTML = `<button type="button" data-go="study/${p.n}/${t ? p.id : ''}"><span><small>Continue session ${p.n}, ${esc(S(p.n).t)}</small><b>${t ? esc(t[2]) : 'Open the session'}</b></span></button>`;
 }
 
-/* ---------- devotion ---------- */
-function buildDevotion() {
+/* ---------- community ---------- */
+function buildCommunity() {
   const caps = s => s;
-  $('#devBody').innerHTML = `<header class="phead"><p class="eyebrow">Small group</p><h1>Devotion</h1><p>Study teaches each movement. Devotion helps your group talk about it and live it. There is one short video for each movement, a passage to read together, and five days of readings to carry through the week.</p></header>
+  $('#devBody').innerHTML = `<header class="phead"><p class="eyebrow">Small group</p><h1>Community</h1><p>Study teaches each movement. Community helps your group talk about it and live it. There is one short video for each movement, a passage to read together, and five days of readings to carry through the week.</p></header>
   <ol class="how"><li><span><b>Start in Study.</b> Read the session, or watch or listen to the class, before your group meets.</span></li><li><span><b>Watch together.</b> Play the small group video for the same movement and read its passage aloud. Most run about 15 minutes.</span></li><li><span><b>Talk it over.</b> Discussion questions for every session are in Fellowship’s <a href="${GUIDE}" target="_blank" rel="noopener">Small Group Bible Study</a> (PDF).</span></li><li><span><b>Keep going at home.</b> Follow the Day 1 to Day 5 readings until you meet again.</span></li></ol>
   <h2 class="rule">Videos</h2>
   <section class="dv vbox" id="dv-0"><button type="button" class="dv-h" data-video="303782160" data-title="Small group introduction"><span class="thumb"><img src="assets/thumb/303782160.webp" alt="" loading="lazy" width="640" height="360"></span><span><span class="n">Start here, 7 min</span><h2>Introduction</h2></span></button></section>` +
@@ -223,17 +223,18 @@ async function openTimeline(arg) {
 function route() {
   const p = decodeURIComponent(location.hash.slice(1)).split('/').filter(Boolean); let v = p[0] || 'home'; vwHide(); wdHide(); closeSheets();
   if (v === 'page') { const n = Math.max(1, Math.min(182, +p[1] || 1)), s = D.s.find(x => n >= x.a && n <= x.b); history.replaceState(null, '', '#study/' + (s ? s.n : 0)); route(); vwShow({ page: n }); return; }
-  if (!['home', 'timeline', 'study', 'devotion', 'listen'].includes(v)) v = 'home';
+  if (v === 'devotion') { v = 'community'; history.replaceState(null, '', '#' + [v, ...p.slice(1)].join('/')); } /* the tab's old name, still in shared links */
+  if (!['home', 'timeline', 'study', 'community', 'listen'].includes(v)) v = 'home';
   const key = tab + (tab === 'study' ? loadedN : ''); if (tab) pos[key] = scrollY;
   const changed = v !== tab; if (changed) { if (tab === 'timeline' && TL) TL.hide(); closeVideos(); }
   tab = v; document.body.dataset.tab = v; $$('.view').forEach(x => x.hidden = x.dataset.view !== v);
   $$('#nav [data-go]').forEach(b => b.dataset.go === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  const names = { home: 'Panorama of the Bible', timeline: 'Timeline', study: 'Study', devotion: 'Devotion', listen: 'Listen' }; document.title = v === 'home' ? names.home : `${names[v]} | Panorama of the Bible`;
+  const names = { home: 'Panorama of the Bible', timeline: 'Timeline', study: 'Study', community: 'Community', listen: 'Listen' }; document.title = v === 'home' ? names.home : `${names[v]} | Panorama of the Bible`;
   let y = changed ? pos[v] || 0 : null;
   if (v === 'home') { drawResume(); y = 0; }
   if (v === 'study') { const n = p[1] === undefined ? cur : Math.max(0, Math.min(12, +p[1] || 0)); if (n) document.title = `${S(n).t} | Panorama of the Bible`; const same = n === loadedN; openStudy(n, p[2]); y = p[2] ? null : same && changed ? pos['study' + n] || 0 : same && !changed ? null : 0; }
   if (v === 'timeline') openTimeline(p[1]);
-  if (v === 'devotion' && p[1]) { const el = $('#dv-' + (+p[1])); if (el) { y = null; el.scrollIntoView(); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2100); } }
+  if (v === 'community' && p[1]) { const el = $('#dv-' + (+p[1])); if (el) { y = null; el.scrollIntoView(); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2100); } }
   if (v === 'listen') drawTracks();
   if (y !== null) scrollTo({ top: y, behavior: 'instant' }); sizePlayer();
 }
@@ -279,7 +280,7 @@ async function splash(replay) {
   } catch (e) { const r = Math.min(innerWidth * .44, innerHeight * .36, 330); place({ x: innerWidth / 2, y: innerHeight * .46, r }); title(1); setTimeout(end, 1300); }
 }
 
-buildThread(); buildDevotion(); buildListen(); theme(); size(0); route();
+buildThread(); buildCommunity(); buildListen(); theme(); size(0); route();
 if (doc.classList.contains('splashing')) splash();
 if ('serviceWorker' in navigator && (location.protocol === 'https:')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 })();

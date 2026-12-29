@@ -25,7 +25,7 @@ if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)d.clas
 if(s('panorama_rail')==='0')d.classList.add('rail-off');
 var day=new Date().toDateString(),q=/[?&]splash/.test(location.search);if(q||s('panorama_splash')!==day)d.classList.add('splashing');})();
 </script>
-<link rel="stylesheet" href="assets/app.css?v=c63b3de6b2">
+<link rel="stylesheet" href="assets/app.css?v=29257857ac">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -79,7 +79,7 @@ var day=new Date().toDateString(),q=/[?&]splash/.test(location.search);if(q||s('
     <ol class="ways">
       <li><button type="button" data-go="timeline"><svg><use href="#i-time"/></svg><span><b>Timeline</b><small>The whole Bible on one line. Drag, zoom and tap through all twelve movements.</small></span><i>Open</i></button></li>
       <li><button type="button" data-go="study"><svg><use href="#i-study"/></svg><span><b>Study</b><small>The full workbook, one movement at a time, with each class on video and audio.</small></span><i>Open</i></button></li>
-      <li><button type="button" data-go="devotion"><svg><use href="#i-dev"/></svg><span><b>Devotion</b><small>A short video and a week of readings for your small group.</small></span><i>Open</i></button></li>
+      <li><button type="button" data-go="community"><svg><use href="#i-dev"/></svg><span><b>Community</b><small>A short video and a week of readings for your small group.</small></span><i>Open</i></button></li>
       <li><button type="button" data-go="listen"><svg><use href="#i-listen"/></svg><span><b>Listen</b><small>All twelve classes taught by Robert Cupp.</small></span><i>Open</i></button></li>
     </ol>
     <button class="btn wide" type="button" data-install>Download the app</button>
@@ -112,7 +112,7 @@ var day=new Date().toDateString(),q=/[?&]splash/.test(location.search);if(q||s('
   <article id="studyBody"></article>
 </section>
 
-<section class="view" id="v-devotion" data-view="devotion" hidden><div class="wrap" id="devBody"></div></section>
+<section class="view" id="v-community" data-view="community" hidden><div class="wrap" id="devBody"></div></section>
 <section class="view" id="v-listen" data-view="listen" hidden><div class="wrap" id="listenBody"></div></section>
 </main>
 
@@ -135,7 +135,7 @@ var day=new Date().toDateString(),q=/[?&]splash/.test(location.search);if(q||s('
   <button type="button" data-go="home"><svg><use href="#i-home"/></svg><span>Panorama</span></button>
   <button type="button" data-go="timeline"><svg><use href="#i-time"/></svg><span>Timeline</span></button>
   <button type="button" data-go="study" class="feature"><i><svg><use href="#i-study"/></svg></i><span>Study</span></button>
-  <button type="button" data-go="devotion"><svg><use href="#i-dev"/></svg><span>Devotion</span></button>
+  <button type="button" data-go="community"><svg><use href="#i-dev"/></svg><span>Community</span></button>
   <button type="button" data-go="listen"><svg><use href="#i-listen"/></svg><span>Listen</span></button>
 </nav>
 
@@ -148,7 +148,7 @@ var day=new Date().toDateString(),q=/[?&]splash/.test(location.search);if(q||s('
 <aside id="install" class="sheet" hidden aria-label="Download the app"><div class="sheet-h"><b>Download the app</b><button type="button" class="icon" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></div><div id="installBody"></div></aside>
 
 <div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Workbook page"><div class="vw-bar"><span id="vwT"></span><button type="button" class="icon" id="vwX" aria-label="Close"><svg><use href="#i-close"/></svg></button></div><div class="vw-stage" id="vwS"><img id="vwI" alt=""></div><button type="button" class="icon vw-p" id="vwP" aria-label="Previous page"><svg><use href="#i-prev"/></svg></button><button type="button" class="icon vw-n" id="vwN" aria-label="Next page"><svg><use href="#i-next"/></svg></button></div>
-<script src="assets/data.js?v=c63b3de6b2"></script>
-<script>window.V="c63b3de6b2"</script>
-<script src="assets/js/app.js?v=c63b3de6b2"></script>
+<script src="assets/data.js?v=29257857ac"></script>
+<script>window.V="29257857ac"</script>
+<script src="assets/js/app.js?v=29257857ac"></script>
 </body></html>
