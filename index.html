@@ -25,7 +25,7 @@ if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)d.clas
 if(s('panorama_rail')==='0')d.classList.add('rail-off');
 var day=new Date().toDateString(),q=/[?&]splash/.test(location.search);if(q||s('panorama_splash')!==day)d.classList.add('splashing');})();
 </script>
-<link rel="stylesheet" href="assets/app.css?v=e201d91116">
+<link rel="stylesheet" href="assets/app.css?v=c63b3de6b2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -49,6 +49,8 @@ var day=new Date().toDateString(),q=/[?&]splash/.test(location.search);if(q||s('
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
 <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></symbol>
 <symbol id="i-page" viewBox="0 0 24 24"><path d="M6 3.5h12v17H6zM9 8h6M9 11.5h6M9 15h4"/></symbol>
+<symbol id="i-words" viewBox="0 0 24 24"><path d="M8.3 18.9A8.6 8.6 0 1 0 4.7 15.3L3.4 20.6Z"/><g><circle cx="10" cy="13" r="1.85" fill="currentColor" stroke="none"/><path d="M8.3 13.2c-.2-2.4.8-4 2.7-4.7"/><circle cx="14.7" cy="13" r="1.85" fill="currentColor" stroke="none"/><path d="M13 13.2c-.2-2.4.8-4 2.7-4.7"/></g></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
 </defs></svg>
 
@@ -114,11 +116,17 @@ var day=new Date().toDateString(),q=/[?&]splash/.test(location.search);if(q||s('
 <section class="view" id="v-listen" data-view="listen" hidden><div class="wrap" id="listenBody"></div></section>
 </main>
 
+<section id="words" hidden aria-label="Transcript">
+  <header class="wd-h"><div><small id="wdN"></small><h2 id="wdT"></h2></div><button type="button" class="wd-x" id="wdX">Hide<svg aria-hidden="true"><use href="#i-down"/></svg></button></header>
+  <div class="wd-s" id="wdS" tabindex="0" aria-label="Transcript text"><div class="wd-p" id="wdP"></div></div>
+  <button type="button" class="wd-f" id="wdF" hidden>Follow along</button>
+</section>
+
 <div id="player" hidden>
   <div class="pl-row"><button type="button" class="pl-main" id="plPlay" aria-label="Play"><svg><use href="#i-play"/></svg></button>
     <button type="button" class="pl-ttl" id="plTitle"><b></b><small></small></button>
     <button type="button" class="icon" id="plBack" aria-label="Back 30 seconds"><svg><use href="#i-back30"/></svg></button><button type="button" class="icon" id="plFwd" aria-label="Forward 30 seconds"><svg><use href="#i-fwd30"/></svg></button>
-    <button type="button" class="pl-rate" id="plRate" aria-label="Playback speed">1×</button><button type="button" class="icon" id="plClose" aria-label="Close player"><svg><use href="#i-close"/></svg></button></div>
+    <button type="button" class="icon pl-words" id="plWords" aria-pressed="false" aria-controls="words" aria-label="Show the transcript"><svg><use href="#i-words"/></svg></button><div class="speed" id="speed"><button type="button" id="plRate" aria-haspopup="listbox" aria-expanded="false" aria-controls="speedList"><span>1×</span><svg><use href="#i-down"/></svg></button><ul id="speedList" role="listbox" aria-label="Playback speed" tabindex="-1" hidden></ul></div><button type="button" class="icon" id="plClose" aria-label="Close player"><svg><use href="#i-close"/></svg></button></div>
   <div class="pl-bar"><span id="plNow">0:00</span><input type="range" id="plSeek" min="0" max="1000" value="0" aria-label="Position in the class"><span id="plDur">0:00</span></div>
   <p id="plNote" role="status"></p>
 </div>
@@ -140,7 +148,7 @@ var day=new Date().toDateString(),q=/[?&]splash/.test(location.search);if(q||s('
 <aside id="install" class="sheet" hidden aria-label="Download the app"><div class="sheet-h"><b>Download the app</b><button type="button" class="icon" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></div><div id="installBody"></div></aside>
 
 <div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Workbook page"><div class="vw-bar"><span id="vwT"></span><button type="button" class="icon" id="vwX" aria-label="Close"><svg><use href="#i-close"/></svg></button></div><div class="vw-stage" id="vwS"><img id="vwI" alt=""></div><button type="button" class="icon vw-p" id="vwP" aria-label="Previous page"><svg><use href="#i-prev"/></svg></button><button type="button" class="icon vw-n" id="vwN" aria-label="Next page"><svg><use href="#i-next"/></svg></button></div>
-<script src="assets/data.js?v=e201d91116"></script>
-<script>window.V="e201d91116"</script>
-<script src="assets/js/app.js?v=e201d91116"></script>
+<script src="assets/data.js?v=c63b3de6b2"></script>
+<script>window.V="c63b3de6b2"</script>
+<script src="assets/js/app.js?v=c63b3de6b2"></script>
 </body></html>

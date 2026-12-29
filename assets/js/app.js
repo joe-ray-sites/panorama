@@ -40,7 +40,7 @@ function studyShell(n) {
     `<button type="button" class="mrow ic" data-page="1">${icon('page')}<span><span class="m-t">Workbook pages</span><span class="m-s">The printed book, pages 1 to 182</span></span></button></div>`;
   const s = S(n);
   return opener(n, `Session ${n}`, esc(s.t), '') + `<div class="media">` + videoRow(s.cv, 'Watch the class', `Robert Cupp, ${mins(s.cs)}`) +
-    `<button type="button" class="mrow ic" data-play="${n}">${icon('listen')}<span><span class="m-t">Listen to the class</span><span class="m-s">Audio, ${mins(s.al)}</span></span></button>` +
+    `<button type="button" class="mrow ic" data-play="${n}">${icon('listen')}<span><span class="m-t">Listen to the class</span><span class="m-s">Audio, ${mins(s.al)}, with a transcript</span></span></button>` +
     `<button type="button" class="mrow ic" data-go="timeline/${n}">${icon('time')}<span><span class="m-t">See it on the timeline</span><span class="m-s">Movement ${n} of 12</span></span></button>` +
     `<button type="button" class="mrow ic" data-go="devotion/${n}">${icon('dev')}<span><span class="m-t">Small group video</span><span class="m-s">${mins(s.gs)}, with readings for the week</span></span></button>` +
     `<button type="button" class="mrow ic" data-page="${s.a}">${icon('page')}<span><span class="m-t">Workbook pages</span><span class="m-s">Pages ${s.a} to ${s.b}, as printed</span></span></button>` +
@@ -85,36 +85,87 @@ function buildDevotion() {
 }
 
 /* ---------- listen + player ---------- */
-const audio = new Audio(); audio.preload = 'metadata'; let track = 0, wantAt = 0, dragging = false; const at = store.json('audio', {}), RATES = [1, 1.25, 1.5, 1.75, 2, .8];
+const audio = new Audio(); audio.preload = 'metadata'; let track = 0, wantAt = 0, dragging = false; const at = store.json('audio', {}), RATES = [.8, 1, 1.25, 1.5, 1.75, 2];
 function buildListen() {
-  $('#listenBody').innerHTML = `<header class="phead"><p class="eyebrow">Class audio</p><h1>Listen</h1><p>All twelve classes, taught by Robert Cupp. Your place is kept on this device.</p></header><div id="tracks">` + D.s.map(s => `<div class="trk" data-t="${s.n}"><button type="button" class="pp" data-play="${s.n}" aria-label="Play session ${s.n}, ${esc(s.t)}">${icon('play')}</button><button type="button" class="t" data-play="${s.n}"><span class="m-t">${s.n}. ${esc(s.t)}</span><span class="m-s"></span><span class="bar"><i></i></span></button><button type="button" class="open" data-watch="${s.n}">Watch</button></div>`).join('') + `</div>`;
+  $('#listenBody').innerHTML = `<header class="phead"><p class="eyebrow">Class audio</p><h1>Listen</h1><p>All twelve classes, taught by Robert Cupp. Your place is kept on this device. To read along, start a class and tap ${icon('words')} on the player.</p></header><div id="tracks">` + D.s.map(s => `<div class="trk" data-t="${s.n}"><button type="button" class="pp" data-play="${s.n}" aria-label="Play session ${s.n}, ${esc(s.t)}">${icon('play')}</button><button type="button" class="t" data-play="${s.n}"><span class="m-t">${s.n}. ${esc(s.t)}</span><span class="m-s"></span><span class="bar"><i></i></span></button><button type="button" class="open" data-watch="${s.n}">Watch</button></div>`).join('') + `</div>`;
   drawTracks();
 }
 function drawTracks() { D.s.forEach(s => { const el = $(`.trk[data-t="${s.n}"]`); if (!el) return; const p = at[s.n] || 0, on = track === s.n, playing = on && !audio.paused; el.classList.toggle('on', on); $('.pp', el).innerHTML = icon(playing ? 'pause' : 'play'); $('.pp', el).setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ` session ${s.n}, ${s.t}`); $('.m-s', el).textContent = p > 20 && p < s.al - 30 ? `${mins(s.al - p)} left` : p ? (p >= s.al - 30 ? 'Finished' : mins(s.al)) : mins(s.al); $('.bar', el).hidden = p < 20; $('.bar i', el).style.width = Math.min(100, p / s.al * 100) + '%'; }); }
 const note = t => { $('#plNote').textContent = t || ''; sizePlayer(); };
 function sizePlayer() { const p = $('#player'); doc.style.setProperty('--plh', p.hidden ? '0px' : p.offsetHeight + 'px'); }
 function load(n, play) {
-  if (track !== n) { save(); track = n; const s = S(n); audio.src = M + 'media-resources-audio/' + s.mp3; wantAt = at[n] && at[n] < s.al - 30 ? at[n] : 0; audio.playbackRate = +store.get('rate', 1); $('#plTitle b').textContent = s.t; $('#plTitle small').textContent = `Session ${n}, class audio`; note('');
+  if (track !== n) { save(); track = n; const s = S(n); audio.src = M + 'media-resources-audio/' + s.mp3; wantAt = at[n] && at[n] < s.al - 30 ? at[n] : 0; audio.playbackRate = +store.get('rate', 1); $('#plTitle b').textContent = s.t; $('#plTitle small').textContent = `Session ${n}`; note(''); if (W.open) wdLoad();
     if ('mediaSession' in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({ title: `${n}. ${s.t}`, artist: 'Robert Cupp', album: 'Panorama of the Bible', artwork: [{ src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png' }] }); } catch (e) {} }
   $('#player').hidden = false; document.body.classList.add('playing'); if (play) { closeVideos(); audio.play().catch(() => {}); } sizePlayer(); drawPlayer(); drawTracks();
 }
 function save() { if (track && audio.currentTime > 5) { at[track] = Math.round(audio.currentTime); store.set('audio', JSON.stringify(at)); } }
 const canSeek = () => { try { return audio.readyState >= 1 && audio.seekable.length && audio.seekable.end(audio.seekable.length - 1) > 1; } catch (e) { return false; } };
-function seek(t) { t = Math.max(0, Math.min((audio.duration || S(track).al) - 1, t)); if (audio.readyState < 1) { wantAt = t; return; } if (!canSeek()) { note('This browser can’t skip around in these recordings. Safari can, and so can the class video.'); return; } audio.currentTime = t; }
-function drawPlayer() { const dur = audio.duration && isFinite(audio.duration) ? audio.duration : (track ? S(track).al : 0), t = audio.currentTime || 0; if (!dragging) { $('#plNow').textContent = clock(t || wantAt); $('#plSeek').value = dur ? (t || wantAt) / dur * 1000 : 0; } $('#plDur').textContent = clock(dur); $('#plSeek').setAttribute('aria-valuetext', `${clock(t)} of ${clock(dur)}`); $('#plPlay').innerHTML = icon(audio.paused ? 'play' : 'pause'); $('#plPlay').setAttribute('aria-label', audio.paused ? 'Play' : 'Pause'); $('#plRate').textContent = +store.get('rate', 1) + '×'; }
+function seek(t) { t = Math.max(0, Math.min((audio.duration || S(track).al) - 1, t)); if (audio.readyState < 1) { wantAt = t; return; } if (!canSeek()) { note('This browser can’t skip around in these recordings. Safari can, and so can the class video.'); return; } audio.currentTime = t; wdFollow(); }
+function drawPlayer() { const dur = audio.duration && isFinite(audio.duration) ? audio.duration : (track ? S(track).al : 0), t = audio.currentTime || 0; if (!dragging) { $('#plNow').textContent = clock(t || wantAt); $('#plSeek').value = dur ? (t || wantAt) / dur * 1000 : 0; } $('#plDur').textContent = clock(dur); $('#plSeek').setAttribute('aria-valuetext', `${clock(t)} of ${clock(dur)}`); $('#plPlay').innerHTML = icon(audio.paused ? 'play' : 'pause'); $('#plPlay').setAttribute('aria-label', audio.paused ? 'Play' : 'Pause'); const r = +store.get('rate', 1); $('#plRate span').textContent = r + '×'; $('#plRate').setAttribute('aria-label', `Playback speed, ${r} times`); }
 audio.addEventListener('loadedmetadata', () => { audio.playbackRate = +store.get('rate', 1); if (wantAt) { if (canSeek()) audio.currentTime = wantAt; else note('This browser can’t resume partway, so the class starts from the beginning.'); wantAt = 0; } drawPlayer(); });
 ['play', 'pause'].forEach(e => audio.addEventListener(e, () => { if (e === 'pause') save(); drawPlayer(); drawTracks(); }));
 let last = 0; audio.addEventListener('timeupdate', () => { drawPlayer(); if (Math.abs(audio.currentTime - last) > 5) { last = audio.currentTime; save(); if (tab === 'listen') drawTracks(); } });
+audio.addEventListener('play', () => wdFollow()); audio.addEventListener('seeked', () => wdSync(true));
 audio.addEventListener('ended', () => { at[track] = S(track).al; store.set('audio', JSON.stringify(at)); drawTracks(); drawPlayer(); });
 audio.addEventListener('error', () => { if (track) { note('The recording didn’t load. Check your connection, then tap play again.'); track && (wantAt = at[track] || 0); drawPlayer(); } });
 const toggle = () => { if (audio.error) { const n = track; track = 0; load(n, true); } else if (audio.paused) { closeVideos(); note(''); audio.play().catch(() => {}); } else audio.pause(); };
-$('#plPlay').onclick = toggle; $('#plBack').onclick = () => seek(audio.currentTime - 30); $('#plFwd').onclick = () => seek(audio.currentTime + 30); $('#plTitle').onclick = () => go('study/' + track);
-$('#plRate').onclick = () => { const r = RATES[(RATES.indexOf(+store.get('rate', 1)) + 1) % RATES.length]; store.set('rate', r); audio.playbackRate = r; drawPlayer(); };
-$('#plClose').onclick = () => { audio.pause(); save(); $('#player').hidden = true; document.body.classList.remove('playing'); track = 0; audio.removeAttribute('src'); audio.load(); sizePlayer(); drawTracks(); };
+$('#plPlay').onclick = toggle; $('#plBack').onclick = () => seek(audio.currentTime - 30); $('#plFwd').onclick = () => seek(audio.currentTime + 30); $('#plTitle').onclick = () => { wdHide(); go('study/' + track); };
+/* speed: a button that opens a list */
+{ const b = $('#plRate'), ul = $('#speedList'), box = $('#speed'); let at = 0;
+  ul.innerHTML = RATES.map((r, i) => `<li role="option" id="sp${i}" data-r="${r}"><span>${r}×${r === 1 ? ' <small>Normal</small>' : ''}</span>${icon('check')}</li>`).join(''); const li = $$('li', ul);
+  const mark = i => { at = (i + li.length) % li.length; li.forEach((l, j) => l.classList.toggle('at', j === at)); ul.setAttribute('aria-activedescendant', 'sp' + at); };
+  const show = (on, back) => { if (on === !ul.hidden) return; ul.hidden = !on; b.setAttribute('aria-expanded', on); if (on) { const r = +store.get('rate', 1); li.forEach(l => l.setAttribute('aria-selected', +l.dataset.r === r)); mark(Math.max(0, RATES.indexOf(r))); ul.focus({ preventScroll: true }); } else if (back) b.focus({ preventScroll: true }); };
+  const pick = r => { store.set('rate', r); audio.playbackRate = r; drawPlayer(); show(false, true); };
+  b.onclick = () => show(ul.hidden); b.onkeydown = e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); show(true); } };
+  ul.onclick = e => { const l = e.target.closest('li'); if (l) pick(+l.dataset.r); };
+  ul.onkeydown = e => { const k = e.key; if (k === 'ArrowDown') mark(at + 1); else if (k === 'ArrowUp') mark(at - 1); else if (k === 'Home') mark(0); else if (k === 'End') mark(li.length - 1); else if (k === 'Enter' || k === ' ') pick(RATES[at]); else if (k === 'Escape') { e.stopPropagation(); show(false, true); } else if (k === 'Tab') { show(false); return; } else return; e.preventDefault(); };
+  box.addEventListener('focusout', e => { if (e.relatedTarget && !box.contains(e.relatedTarget)) show(false); }); document.addEventListener('pointerdown', e => { if (!ul.hidden && !box.contains(e.target)) show(false); }); }
+$('#plClose').onclick = () => { wdClose(); audio.pause(); save(); $('#player').hidden = true; document.body.classList.remove('playing'); track = 0; audio.removeAttribute('src'); audio.load(); sizePlayer(); drawTracks(); };
 $('#plSeek').addEventListener('input', e => { dragging = true; $('#plNow').textContent = clock(e.target.value / 1000 * (audio.duration || S(track).al)); });
 $('#plSeek').addEventListener('change', e => { dragging = false; seek(e.target.value / 1000 * (audio.duration || S(track).al)); drawPlayer(); });
 if ('mediaSession' in navigator) [['play', () => audio.play()], ['pause', () => audio.pause()], ['seekbackward', () => seek(audio.currentTime - 30)], ['seekforward', () => seek(audio.currentTime + 30)], ['previoustrack', () => track > 1 && load(track - 1, true)], ['nexttrack', () => track < 12 && load(track + 1, true)]].forEach(([a, f]) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} });
 addEventListener('pagehide', save); addEventListener('resize', sizePlayer);
+
+/* ---------- transcript: the words light up as they are spoken; the page moves once a section ----------
+   assets/words/NN.json is made by tools/transcripts.py. Only the section being read is split into words. */
+const W = { open: false, n: 0, d: null, st: null, first: null, cur: -1, lit: -1, follow: true, key: '', raf: 0, tw: 0, auto: 0, from: null }, wS = $('#wdS'), wP = $('#wdP');
+const wdNow = () => audio.readyState ? wantAt || audio.currentTime : wantAt, wdPs = () => wP.getElementsByClassName('wp');
+function wdOpen() { if (W.open || !track) return; W.open = true; W.from = document.activeElement; $('#words').hidden = false; doc.classList.add('words-on'); history.pushState({ wd: 1 }, ''); wdButton(); W.follow = true; wdLoad(); wdLoop(); wS.focus({ preventScroll: true }); }
+function wdHide() { if (!W.open) return; W.open = false; cancelAnimationFrame(W.raf); cancelAnimationFrame(W.tw); W.raf = 0; $('#words').hidden = true; doc.classList.remove('words-on'); wdButton(); if (!$('#player').hidden) $('#plWords').focus({ preventScroll: true }); }
+const wdClose = () => { if (!W.open) return; const back = history.state && history.state.wd; wdHide(); if (back) history.back(); };
+function wdButton() { const b = $('#plWords'); b.setAttribute('aria-pressed', W.open); b.setAttribute('aria-label', W.open ? 'Hide the transcript' : 'Show the transcript'); }
+async function wdLoad() {
+  const n = track; $('#wdN').textContent = `Session ${n} transcript`; $('#wdT').textContent = S(n).t; if (W.n === n && W.d) { W.key = ''; wdSync(true); return; }
+  W.n = n; W.d = null; W.cur = W.lit = -1; W.key = ''; $('#wdF').hidden = true; wS.scrollTop = 0; wP.innerHTML = '<p class="wd-m">Loading the transcript…</p>';
+  let d; try { const r = await fetch(`assets/words/${String(n).padStart(2, '0')}.json?v=${window.V}`); if (!r.ok) throw 0; d = await r.json(); } catch (e) { if (W.n === n) { W.n = 0; wP.innerHTML = '<p class="wd-m">The transcript didn’t load. Check your connection.</p><p class="wd-m"><button type="button" class="btn" data-wdretry>Try again</button></p>'; } return; }
+  if (W.n !== n) return; let a = 0, k = 0; W.st = d.t.map(x => (a += x) / 100); W.first = d.p.map(p => { const f = k; k += p.split(' ').length; return f; }); W.first.push(k); W.d = d;
+  wP.innerHTML = `<p class="wd-i">${audio.readyState && !canSeek() ? '' : 'Tap any word to listen from there. '}This transcript was made by computer and then proofread, so if a word looks wrong, trust the recording.</p>` + d.p.map(p => `<p class="wp">${esc(p)}</p>`).join('') + `<p class="wd-e">End of session ${n}</p>`; wdSync(true);
+}
+function wdSplit(i, on) { const p = wdPs()[i]; if (!p) return; if (on && !p.firstElementChild) p.innerHTML = W.d.p[i].split(' ').map(w => `<span>${esc(w)}</span>`).join(' '); else if (!on && p.firstElementChild) p.textContent = W.d.p[i]; return p; }
+function wdFind(a, t) { let lo = 0, hi = a.length - 1, r = -1; while (lo <= hi) { const m = lo + hi >> 1; if (a[m] <= t) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
+function wdSync(jump) {
+  if (!W.open || !W.d) return; const w = wdFind(W.st, wdNow() + .06), i = w < 0 ? -1 : Math.min(W.d.p.length - 1, wdFind(W.first, w));
+  if (i !== W.cur) { if (W.cur >= 0) { wdPs()[W.cur].classList.remove('on'); wdSplit(W.cur, false); } W.cur = i; W.lit = -1; if (i >= 0) wdSplit(i, true).classList.add('on'); }
+  if (i >= 0) { const c = wdPs()[i].children, k = w - W.first[i]; if (k > W.lit) for (let j = W.lit + 1; j <= k; j++) c[j].className = 'on'; else for (let j = W.lit; j > k; j--) c[j].className = ''; W.lit = k; }
+  if (W.follow) wdScroll(jump); else $('#wdF').hidden = false;
+}
+function wdScroll(jump) {
+  const H = wS.clientHeight, T = 26, V = H - T - 56, p = wdPs()[W.cur]; let y = 0, key = 'top';
+  if (p) { const top = p.offsetTop, h = p.offsetHeight; if (h <= V - 30) { y = top + h / 2 - T - V / 2; key = 'p' + W.cur; } else { const c = p.children[Math.max(0, W.lit)], step = Math.max(120, V - 80); y = top - T - 10; while (c && c.offsetTop + 44 > y + T + V) y += step; key = W.cur + ':' + Math.round(y); } }
+  y = Math.max(0, Math.min(Math.round(y), wS.scrollHeight - H)); if (!jump && key === W.key) return; W.key = key; cancelAnimationFrame(W.tw); const from = wS.scrollTop, dy = y - from, put = v => { W.auto = Date.now(); wS.scrollTop = v; };
+  if (jump || still.matches || Math.abs(dy) < 2) { put(y); return; } let t0 = 0; const ms = Math.min(950, 520 + Math.abs(dy) * .35), step = t => { t0 = t0 || t; const q = Math.min(1, (t - t0) / ms), e = q < .5 ? 4 * q * q * q : 1 - Math.pow(2 - 2 * q, 3) / 2; put(from + dy * e); if (q < 1) W.tw = requestAnimationFrame(step); }; W.tw = requestAnimationFrame(step);
+}
+function wdLoop() { cancelAnimationFrame(W.raf); const f = () => { if (!W.open) return; wdSync(); if (!audio.paused) W.raf = requestAnimationFrame(f); }; W.raf = requestAnimationFrame(f); }
+function wdFollow() { if (!W.open) return; W.follow = true; W.key = ''; $('#wdF').hidden = true; wdLoop(); }
+function wdLeave() { if (!W.open || !W.follow || !W.d) return; W.follow = false; cancelAnimationFrame(W.tw); $('#wdF').hidden = false; }
+wP.addEventListener('click', e => {
+  if (e.target.closest('[data-wdretry]')) { wdLoad(); return; } const p = e.target.closest('.wp'); if (!p || String(getSelection())) return;
+  const i = [...wdPs()].indexOf(p); wdSplit(i, true); const s = e.target.closest('span') || document.elementFromPoint(e.clientX, e.clientY).closest('.wp > span'), k = s ? [...p.children].indexOf(s) : 0; if (i !== W.cur) wdSplit(i, false);
+  if (audio.readyState && !canSeek()) { seek(0); return; } seek(Math.max(0, W.st[W.first[i] + k] - .05)); wdSync(); if (audio.paused) toggle();
+});
+wS.addEventListener('wheel', wdLeave, { passive: true }); wS.addEventListener('touchmove', wdLeave, { passive: true }); wS.addEventListener('scroll', () => { if (Date.now() - W.auto > 250) wdLeave(); }, { passive: true });
+$('#plWords').onclick = () => W.open ? wdClose() : wdOpen(); $('#wdX').onclick = wdClose; $('#wdF').onclick = wdFollow;
+{ const ro = new ResizeObserver(() => { if (W.open && W.follow) { W.auto = Date.now(); W.key = ''; wdSync(true); } }); ro.observe(wS); ro.observe(wP); } document.addEventListener('visibilitychange', () => { if (!document.hidden && W.open) { W.key = ''; wdSync(true); wdLoop(); } });
 
 /* charts wider than the screen scroll sideways; the edge fades while there is more to see */
 const figMore = f => f.classList.toggle('more', f.scrollWidth - f.clientWidth - f.scrollLeft > 6);
@@ -170,7 +221,7 @@ async function openTimeline(arg) {
   if (tab !== 'timeline') return; TL.show(arg);
 }
 function route() {
-  const p = decodeURIComponent(location.hash.slice(1)).split('/').filter(Boolean); let v = p[0] || 'home'; vwHide(); closeSheets();
+  const p = decodeURIComponent(location.hash.slice(1)).split('/').filter(Boolean); let v = p[0] || 'home'; vwHide(); wdHide(); closeSheets();
   if (v === 'page') { const n = Math.max(1, Math.min(182, +p[1] || 1)), s = D.s.find(x => n >= x.a && n <= x.b); history.replaceState(null, '', '#study/' + (s ? s.n : 0)); route(); vwShow({ page: n }); return; }
   if (!['home', 'timeline', 'study', 'devotion', 'listen'].includes(v)) v = 'home';
   const key = tab + (tab === 'study' ? loadedN : ''); if (tab) pos[key] = scrollY;
@@ -186,7 +237,7 @@ function route() {
   if (v === 'listen') drawTracks();
   if (y !== null) scrollTo({ top: y, behavior: 'instant' }); sizePlayer();
 }
-addEventListener('hashchange', route); addEventListener('popstate', () => { if (!(history.state && history.state.vw)) vwHide(); });
+addEventListener('hashchange', route); addEventListener('popstate', () => { if (!(history.state && history.state.vw)) vwHide(); if (!(history.state && history.state.wd)) wdHide(); });
 document.addEventListener('click', e => {
   const t = e.target.closest('button,a,[data-close]'); if (!t) return; const d = t.dataset;
   if (d.page) { e.preventDefault(); vwShow({ page: +d.page }); }
@@ -203,7 +254,7 @@ document.addEventListener('click', e => {
 $('#scrim').onclick = closeSheets;
 addEventListener('keydown', e => {
   const f = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable;
-  if (e.key === 'Escape') { if (!$('#viewer').hidden) vwClose(); else closeSheets(); return; }
+  if (e.key === 'Escape') { if (!$('#viewer').hidden) vwClose(); else if (!$('#scrim').hidden) closeSheets(); else wdClose(); return; }
   if (!$('#viewer').hidden) { if (e.key === 'ArrowRight' && vw.page && vw.page < 182) vwShow({ page: vw.page + 1 }); if (e.key === 'ArrowLeft' && vw.page > 1) vwShow({ page: vw.page - 1 }); if (e.key === '+' || e.key === '=') vwZoom(1.3, vS.clientWidth / 2, vS.clientHeight / 2); if (e.key === '-') vwZoom(1 / 1.3, vS.clientWidth / 2, vS.clientHeight / 2);
     if (e.key === 'Tab') { const b = $$('#viewer button:not([hidden])'), i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus(); } return; }
   if (e.key === 'Tab' && !$('#scrim').hidden) { const b = $$('.sheet:not([hidden]) button:not([hidden]),.sheet:not([hidden]) a'), i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus(); return; }
