@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Panorama of the Bible</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Genesis to Revelation in twelve movements: the Panorama of the Bible workbook, videos, audio and an interactive timeline.">
+<meta name="theme-color" content="#F3EDE5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Panorama">
+<meta property="og:title" content="Panorama of the Bible">
+<meta property="og:description" content="Genesis to Revelation in twelve movements.">
+<meta property="og:image" content="https://joe-ray-sites.github.io/panorama/assets/share.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+(function(){var d=document.documentElement,s=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
+var t=s('panorama_theme')||'auto';d.dataset.theme=t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;d.dataset.pref=t;
+d.style.setProperty('--fs',s('panorama_fs')||1);
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)d.classList.add('is-app');
+if(s('panorama_rail')==='0')d.classList.add('rail-off');
+var day=new Date().toDateString(),q=/[?&]splash/.test(location.search);if(q||s('panorama_splash')!==day)d.classList.add('splashing');})();
+</script>
+<link rel="stylesheet" href="assets/app.css?v=cbb281fd48">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 15.4 9 9.6l3 3 2.4-2.2 6 5.6"/></symbol>
+<symbol id="i-time" viewBox="0 0 24 24"><path d="M2 12h20M6 8v8M18 8v8"/><circle cx="12" cy="12" r="3.4" fill="var(--nav-fill,none)"/></symbol>
+<symbol id="i-study" viewBox="0 0 24 24"><path d="M12 6.4C10 4.8 7 4.4 3 4.6v13.6c4-.2 7 .2 9 1.8 2-1.6 5-2 9-1.8V4.6c-4-.2-7 .2-9 1.8Zm0 0V20"/></symbol>
+<symbol id="i-dev" viewBox="0 0 24 24"><circle cx="8.5" cy="8.5" r="3"/><circle cx="16.8" cy="9.6" r="2.3"/><path d="M2.8 19c.3-3.4 2.6-5.2 5.7-5.2s5.4 1.8 5.7 5.2M16.2 14.3c2.9-.2 4.7 1.5 5 4.3"/></symbol>
+<symbol id="i-listen" viewBox="0 0 24 24"><path d="M4 15v-2.5a8 8 0 0 1 16 0V15"/><rect x="3" y="14" width="4.2" height="6.5" rx="1.6"/><rect x="16.8" y="14" width="4.2" height="6.5" rx="1.6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor" stroke-linejoin="round"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" stroke-width="3.2"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+<symbol id="i-back30" viewBox="0 0 24 24"><path d="M12 4.8a8 8 0 1 1-7.8 6.2M14.8 2 12 4.8l2.8 2.8"/><text x="12" y="15.4" font-size="7.4" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">30</text></symbol>
+<symbol id="i-fwd30" viewBox="0 0 24 24"><path d="M12 4.8a8 8 0 1 0 7.8 6.2M9.2 2 12 4.8 9.2 7.6"/><text x="12" y="15.4" font-size="7.4" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">30</text></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M2.5 12h19M6 12l-3.5 0M7 7.5 2.5 12 7 16.5M17 7.5l4.5 4.5-4.5 4.5"/></symbol>
+<symbol id="i-hide" viewBox="0 0 24 24"><path d="M3 12s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.6"/><path class="slash" d="M4.5 4.5l15 15"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+<symbol id="i-pdf" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></symbol>
+<symbol id="i-page" viewBox="0 0 24 24"><path d="M6 3.5h12v17H6zM9 8h6M9 11.5h6M9 15h4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+</defs></svg>
+
+<div id="splash" aria-hidden="true"><canvas id="splashCanvas"></canvas><div class="sp-title"><span class="sp-eyebrow">Fellowship</span><strong>Panorama</strong><em>of the Bible</em></div></div>
+
+<a class="skip" href="#main">Skip to content</a>
+<header id="top">
+  <button class="brand" type="button" data-go="home" aria-label="Panorama of the Bible, home">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="mk"><circle cx="20" cy="20" r="17.5"/></clipPath></defs><g clip-path="url(#mk)"><rect width="40" height="40" class="mk-sky"/><path class="mk-hill2" d="M0 27 9 20l6 4 7-7 9 8 9-4v19H0Z"/><path class="mk-hill" d="M0 32c6-6 10-9 15-9s7 6 12 5 8-3 13-1v13H0Z"/></g><circle cx="20" cy="20" r="17.5" class="mk-ring"/></svg>
+    <span><b>Panorama</b><i>of the Bible</i></span>
+  </button>
+  <div class="tools">
+    <div class="sizer" role="group" aria-label="Text size"><button type="button" data-fs="-1" aria-label="Smaller text">A&minus;</button><button type="button" data-fs="1" aria-label="Larger text">A+</button></div>
+    <button class="icon" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+<section class="view" id="v-home" data-view="home">
+  <div class="hero"><div class="hero-img"></div>
+    <div class="hero-ring"><div class="hero-txt"><p class="eyebrow">Fellowship</p><h1>Panorama</h1><p class="hero-sub">of the Bible</p></div></div>
+  </div>
+  <div class="wrap">
+    <div id="resume"></div>
+    <h2 class="rule">How to use this app</h2>
+    <ol class="ways">
+      <li><button type="button" data-go="timeline"><svg><use href="#i-time"/></svg><span><b>Timeline</b><small>The whole Bible on one line. Drag, zoom and tap through all twelve movements.</small></span><i>Open</i></button></li>
+      <li><button type="button" data-go="study"><svg><use href="#i-study"/></svg><span><b>Study</b><small>The full workbook, one movement at a time, with each class on video and audio.</small></span><i>Open</i></button></li>
+      <li><button type="button" data-go="devotion"><svg><use href="#i-dev"/></svg><span><b>Devotion</b><small>A short video and a week of readings for your small group.</small></span><i>Open</i></button></li>
+      <li><button type="button" data-go="listen"><svg><use href="#i-listen"/></svg><span><b>Listen</b><small>All twelve classes taught by Robert Cupp.</small></span><i>Open</i></button></li>
+    </ol>
+    <button class="btn wide" type="button" data-install>Download the app</button>
+    <div class="legal">
+      <p>This app is not affiliated with Fellowship Bible Church of Northwest Arkansas. It presents the church’s Panorama of the Bible curriculum with its content unchanged.</p>
+      <p>&copy; 2026 Fellowship Bible Church of Northwest Arkansas | The Training Center. Curriculum may be copied and used for personal and ministry purposes, as long as content remains unchanged. <a href="https://fellowshipnwa.org/panorama" target="_blank" rel="noopener">fellowshipnwa.org/panorama</a></p>
+      <p>Scripture quotations are marked in the workbook with the translation they come from (ESV, NIV, NASB, NLT) and belong to their publishers.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-timeline" data-view="timeline" hidden>
+  <div id="tl" class="tl"><canvas id="tlCanvas" tabindex="0" role="application" aria-label="Panorama Timeline. Drag to move along the line, pinch or scroll to zoom, arrow keys to step between events."></canvas>
+    <div class="tl-head"><button type="button" class="icon" id="tlPrev" aria-label="Previous movement"><svg><use href="#i-prev"/></svg></button><button type="button" id="tlTitle"><small></small><b></b></button><button type="button" class="icon" id="tlNext" aria-label="Next movement"><svg><use href="#i-next"/></svg></button></div>
+    <div class="tl-tools" role="group" aria-label="Timeline controls">
+      <button type="button" id="tlIn" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button><button type="button" id="tlOut" aria-label="Zoom out"><svg><use href="#i-minus"/></svg></button><button type="button" id="tlFit" aria-label="See the whole timeline"><svg><use href="#i-fit"/></svg></button>
+      <button type="button" id="tlQuiz" aria-pressed="false" aria-label="Practice from memory: hide the names"><svg><use href="#i-hide"/></svg></button><button type="button" id="tlList" aria-label="Show the timeline as a list"><svg><use href="#i-list"/></svg></button>
+    </div>
+    <div class="tl-map" id="tlMap"></div>
+    <div class="tl-hint" id="tlHint">Drag to travel. Pinch or scroll to zoom. Tap a mark to open it.</div>
+    <div class="tl-card" id="tlCard" hidden></div>
+    <div class="tl-list" id="tlListView" hidden></div>
+  </div>
+</section>
+
+<section class="view" id="v-study" data-view="study" hidden>
+  <nav class="thread" id="thread" aria-label="Movements"></nav>
+  <article id="studyBody"></article>
+</section>
+
+<section class="view" id="v-devotion" data-view="devotion" hidden><div class="wrap" id="devBody"></div></section>
+<section class="view" id="v-listen" data-view="listen" hidden><div class="wrap" id="listenBody"></div></section>
+</main>
+
+<div id="player" hidden>
+  <div class="pl-row"><button type="button" class="pl-main" id="plPlay" aria-label="Play"><svg><use href="#i-play"/></svg></button>
+    <button type="button" class="pl-ttl" id="plTitle"><b></b><small></small></button>
+    <button type="button" class="icon" id="plBack" aria-label="Back 30 seconds"><svg><use href="#i-back30"/></svg></button><button type="button" class="icon" id="plFwd" aria-label="Forward 30 seconds"><svg><use href="#i-fwd30"/></svg></button>
+    <button type="button" class="pl-rate" id="plRate" aria-label="Playback speed">1×</button><button type="button" class="icon" id="plClose" aria-label="Close player"><svg><use href="#i-close"/></svg></button></div>
+  <div class="pl-bar"><span id="plNow">0:00</span><input type="range" id="plSeek" min="0" max="1000" value="0" aria-label="Position in the class"><span id="plDur">0:00</span></div>
+  <p id="plNote" role="status"></p>
+</div>
+
+<nav id="nav" aria-label="Main">
+  <button type="button" data-go="home"><svg><use href="#i-home"/></svg><span>Panorama</span></button>
+  <button type="button" data-go="timeline"><svg><use href="#i-time"/></svg><span>Timeline</span></button>
+  <button type="button" data-go="study" class="feature"><i><svg><use href="#i-study"/></svg></i><span>Study</span></button>
+  <button type="button" data-go="devotion"><svg><use href="#i-dev"/></svg><span>Devotion</span></button>
+  <button type="button" data-go="listen"><svg><use href="#i-listen"/></svg><span>Listen</span></button>
+</nav>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside id="menu" class="sheet" hidden aria-label="Menu">
+  <div class="sheet-h"><b>Menu</b><button type="button" class="icon" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+  <p class="lbl">Theme</p><div class="seg" id="themeSeg"><button type="button" data-theme-set="auto">Auto</button><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></div>
+  <ul><li><button type="button" data-install>Download the app</button></li><li><button type="button" data-splash>Replay the opening</button></li><li><a href="https://fellowshipnwa.org/page/951?Item=148" target="_blank" rel="noopener">Panorama at Fellowship</a></li></ul>
+</aside>
+<aside id="install" class="sheet" hidden aria-label="Download the app"><div class="sheet-h"><b>Download the app</b><button type="button" class="icon" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></div><div id="installBody"></div></aside>
+
+<div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Workbook page"><div class="vw-bar"><span id="vwT"></span><button type="button" class="icon" id="vwX" aria-label="Close"><svg><use href="#i-close"/></svg></button></div><div class="vw-stage" id="vwS"><img id="vwI" alt=""></div><button type="button" class="icon vw-p" id="vwP" aria-label="Previous page"><svg><use href="#i-prev"/></svg></button><button type="button" class="icon vw-n" id="vwN" aria-label="Next page"><svg><use href="#i-next"/></svg></button></div>
+<script src="assets/data.js?v=cbb281fd48"></script>
+<script>window.V="cbb281fd48"</script>
+<script src="assets/js/app.js?v=cbb281fd48"></script>
+</body></html>
