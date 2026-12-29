@@ -266,17 +266,18 @@ addEventListener('keydown', e => {
 async function splash(replay) {
   const el = $('#splash'), cv = $('#splashCanvas'), tt = $('.sp-title'); let fx = null, raf = 0, over = false, t0 = 0;
   store.set('splash', new Date().toDateString()); doc.classList.remove('splash-out'); doc.classList.add('splashing'); tt.style.opacity = 0; cv.classList.remove('on');
-  const place = c => { doc.style.setProperty('--spf', Math.min(c.r * .19, 52) + 'px'); tt.style.top = (c.y - c.r * .56) + 'px'; };
+  const place = c => { doc.style.setProperty('--spf', Math.min(c.r * .19, 52) + 'px'); tt.style.top = (c.y - c.r * (c.r < 160 ? .74 : .56)) + 'px'; };
   const end = () => { if (over) return; over = true; clearTimeout(fail); doc.classList.add('splash-out'); setTimeout(() => { cancelAnimationFrame(raf); if (fx) { fx.dispose(); const n = cv.cloneNode(); cv.replaceWith(n); n.classList.remove('on'); } doc.classList.remove('splashing', 'splash-out'); }, 720); };
-  const fail = setTimeout(end, 13000); el.onclick = end;
+  const fail = setTimeout(end, 18000); el.onclick = end;
   const title = k => { tt.style.opacity = k; tt.style.transform = `translateY(${(1 - k) * 10}px)`; };
   try {
     const m = await import(`./splash.js?v=${window.V}`); if (over) return;
-    fx = m.create(cv, { dark: doc.dataset.theme === 'dark', dpr: Math.min(devicePixelRatio || 1, 2) }); place(fx.circle());
+    const dark = doc.dataset.theme === 'dark', land = await Promise.race([m.load({ dark }), new Promise((_, no) => setTimeout(no, 6000))]); if (over) return;
+    fx = m.create(cv, land, { dark, rest: still.matches }); place(fx.circle());
     addEventListener('resize', () => { if (!over) { fx.resize(); place(fx.circle()); } });
-    if (still.matches) { fx.renderAt(m.DURATION); cv.classList.add('on'); title(1); setTimeout(end, 1500); return; }
+    if (still.matches) { await Promise.race([fx.ready.catch(() => {}), new Promise(r => setTimeout(r, 2500))]); await 0; fx.renderAt(m.DURATION); cv.classList.add('on'); title(1); setTimeout(end, 1500); return; }
     fx.renderAt(0); cv.classList.add('on'); await new Promise(r => setTimeout(r, 120));
-    let lastT = 0, t = 0; const frame = now => { if (!t0) { t0 = now; lastT = now; } t += Math.min(.12, (now - lastT) / 1000); lastT = now; fx.renderAt(Math.min(t, m.DURATION)); title(Math.max(0, Math.min(1, (t - 3.5) / .9))); if (t < m.DURATION + .5) raf = requestAnimationFrame(frame); else end(); }; raf = requestAnimationFrame(frame);
+    let lastT = 0, t = 0, n = 0, slow = 0; const frame = now => { if (!t0) { t0 = now; lastT = now; } if (++n > 8) { slow = now - lastT > 30 ? slow + 1 : Math.max(0, slow - .5); if (slow > 9) { slow = 0; fx.lighten(); } } t += Math.min(.12, (now - lastT) / 1000); lastT = now; fx.renderAt(Math.min(t, m.DURATION)); title(Math.max(0, Math.min(1, (t - m.TITLE) / 1.1))); if (t < m.DURATION + .5) raf = requestAnimationFrame(frame); else end(); }; raf = requestAnimationFrame(frame);
   } catch (e) { const r = Math.min(innerWidth * .44, innerHeight * .36, 330); place({ x: innerWidth / 2, y: innerHeight * .46, r }); title(1); setTimeout(end, 1300); }
 }
 
