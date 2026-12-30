@@ -55,11 +55,11 @@ export function dressed(dark) {
   const scene = new T.Scene();
   const hex = h => new T.Vector3(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)/255)), { line, cycle } = shape(true);
   const paint = dark ? { line:'#D9BE7C', mark:'#F6F0E6', panel:'#1B2017', shade:'#000000', sa:.42, edge:'#1B2017' } : { line:'#A9853B', mark:'#3B4736', panel:'#FFFFFF', shade:'#5B4E37', sa:.2, edge:'#F6F0E6' };
-  const uniforms = { px:{value:1}, smear:{value:0}, alpha:{value:1}, fill:{value:.4}, lit:{value:1e6}, far:{value:0}, sa:{value:paint.sa}, cLine:{value:hex(paint.line)}, cLit:{value:hex(paint.line)}, cMark:{value:hex(paint.mark)}, cPanel:{value:hex(paint.panel)}, cShade:{value:hex(paint.shade)} };
+  const uniforms = { px:{value:1}, smear:{value:0}, alpha:{value:1}, fill:{value:.4}, lit:{value:1e6}, far:{value:0}, sa:{value:paint.sa}, rim:{value:1.5}, cLine:{value:hex(paint.line)}, cLit:{value:hex(paint.line)}, cMark:{value:hex(paint.mark)}, cPanel:{value:hex(paint.panel)}, cShade:{value:hex(paint.shade)} };
   const solid = new T.ShaderMaterial({ uniforms, transparent:true, vertexShader: vertex(0), fragmentShader: fragment });
   const shade = new T.ShaderMaterial({ uniforms, transparent:true, depthWrite:false, vertexShader: vertex(1), fragmentShader:`uniform vec3 cShade; uniform float sa,alpha; varying float vR; void main(){ if(vR>1.5) discard; gl_FragColor=vec4(cShade,sa*alpha); }` });
   // a thin edge in the colour of the sky: unseen up there, it keeps the line clear where the mountain rises behind it
-  const edge = new T.ShaderMaterial({ uniforms:{ px:uniforms.px, smear:uniforms.smear, c:{value:hex(paint.edge)} }, vertexShader: vertex(0).replace('vec3 p=position+off*k;', 'vec3 p=position+off*k+vec3(normal.xy*1.5/px,-4.);'), fragmentShader:`uniform vec3 c; varying float vR; void main(){ if(vR>1.5) discard; gl_FragColor=vec4(c,1.); }` });
+  const edge = new T.ShaderMaterial({ uniforms:{ px:uniforms.px, smear:uniforms.smear, rim:uniforms.rim, c:{value:hex(paint.edge)} }, vertexShader: 'uniform float rim;' + vertex(0).replace('vec3 p=position+off*k;', 'vec3 p=position+off*k+vec3(normal.xy*rim/px,-4.);'), fragmentShader:`uniform vec3 c; varying float vR; void main(){ if(vR>1.5) discard; gl_FragColor=vec4(c,1.); }` });
   const wheel = new T.Mesh(cycle, solid); wheel.position.set(CYCLE.x, CYCLE.y, 0);
   [new T.Mesh(line, shade), new T.Mesh(line, edge), new T.Mesh(line, solid), wheel].forEach((m, i) => { m.frustumCulled = false; m.renderOrder = i; scene.add(m); });
   return { scene, uniforms, wheel, free() { line.dispose(); cycle.dispose(); } };
